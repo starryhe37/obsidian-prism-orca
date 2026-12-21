@@ -2,19 +2,27 @@
 
 [English](README.md) · [下载发布包](https://github.com/starryhe37/obsidian-prism-orca/releases/latest) · [联系接手维护](https://github.com/starryhe37/obsidian-prism-orca/issues/new)
 
+这是基于两款 Antigravity 插件 [RMvdesi 的 Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 和 [WhiteBr1ck 的 agy-powertools](https://github.com/WhiteBr1ck/agy-powertools) 制作的 Orca 社区移植版。主题通过 Orca 官方插件 API 加载。聊天、统计和桌宠互动需要单独安装 Windows 本地增强。
+
+> **仓库所有者说明与免责声明**
+>
+> 我没有专业软件开发背景。我提出需求，由 **GPTAstra 6.3** 负责本 Orca 移植版的开发、测试和发布操作。AI 生成的代码可能出错，本项目按现状提供，不作担保。可选的 Windows 聊天增强会修改 Orca 的聊天界面，安装前请检查所需权限并备份重要工作。
+
+**隐私说明**　插件在本机处理聊天上下文和 Token 用量，不会将这些数据上传到外部。[查看读取范围和存储位置](#隐私与本地数据)
+
 > **招募维护者**
 >
 > 我不再参与后续开发和日常维护。如果你愿意接手，请在 [Issues](https://github.com/starryhe37/obsidian-prism-orca/issues/new) 里简单介绍你的维护计划和偏好的接手方式。你可以作为**协作者**负责维护，仓库仍保留在我名下。如果你愿意长期维护，也希望拥有仓库，我可以把**仓库所有权转给你**，自己退为协作者。
 >
 > [Orca 以仓库所有者作为插件发布者](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-catalog.md#publisher-names-and-trust)。已收录的仓库转让后，社区目录会暂停收录新版本，直到 Stably 确认变更。转让前我们会先和 Stably 确认是否需要重新上架。
 
-这是基于两款 Antigravity 插件 [RMvdesi 的 Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 和 [WhiteBr1ck 的 agy-powertools](https://github.com/WhiteBr1ck/agy-powertools) 制作的 Orca 社区移植版。主题通过 Orca 官方插件 API 加载。聊天、统计和桌宠互动需要单独安装 Windows 本地增强。
-
 ## 语言
 
 默认使用英语。安装聊天增强后，在左侧打开 **Obsidian Prism × PowerTools**，在页顶的 **Language** 选择语言。选择 **Follow Orca** 可跟随 Orca 界面语言变化。也可以从 Orca 插件原生设置中的 **Language · Chat enhancements** 指定偏好。支持英语、简体中文、繁體中文（台灣）、韩语、日语、西班牙语、法语、葡萄牙语（巴西）、俄语、土耳其语和德语。无可用译文时回退英语。聊天内容、Bot 名称和模型名称保持原样。Orca 渲染的清单字段使用固定文案。
 
 ## 安装选择
+
+**macOS 兼容性**　主题使用 Orca 插件 API，尚未在 macOS 上实测。可选的聊天增强及其安装器目前仅支持 Windows。
 
 可在 Orca 的社区插件目录查找本插件，或从 GitHub 安装。也可按下文使用一个本地文件夹加载。两种方式任选其一，避免同时启用两份。若要在更新 Orca 后自动重新接入聊天增强，请使用同一个外部文件夹加载插件并运行安装器。
 
@@ -51,14 +59,39 @@
 
 [浅色预览](images/preview-light.png) · [概览](images/preview-overview.png) · [事件](images/preview-events.png) · [美化](images/preview-skin.png) · [节日森林](images/preview-forest.png) · [桌宠与栖息地](images/preview-pets.png)
 
+## 隐私与本地数据
+
+**插件在本机读取聊天上下文和 Token 用量，不会把消息正文、上下文、Bot 转派记录或用量数据上传给插件作者、第三方统计服务或其他外部接收方。** 报表在本机计算，界面译文随插件提供。
+
+| 使用场景 | 从 Orca 读取的内容 | 用途 |
+| --- | --- | --- |
+| 基础插件 | 工作区与分支信息、终端标识与标题、智能体状态。接口可用时还会读取当前工作区最多 24 个会话各自的 Token 总量。 | 显示状态和活动情况。这一步无需读取聊天正文。 |
+| 可选的 Windows 聊天增强 | 聊天窗格已加载的提问、回复、时间、工具调用及结果、任务步骤、文件路径、附件名和链接。范围可能超出屏幕当前可见部分。 | 生成会话概览，估算缺失的用量。工具结果可能包含代码和其他敏感文字。 |
+| 上下文与用量统计 | 模型与会话标识、上下文窗口大小、已用量和分类、输入与输出 Token、缓存读取与写入量、生成耗时。打开用量明细时还会向 Orca 查询账号额度。 | 根据可用数据展示剩余上下文、生成速度、缓存使用情况、账号额度和各模型用量。 |
+| Bot 协作概览 | 本机 Bot 名称、标识、会话列表和运行状态。追踪转派时会核对最近最多 24 个请求，还可能读取每个相关收件会话末尾最多 64 条记录，包括当前没有打开的会话。 | 判断谁在等待谁回复。追踪器在内存中保留标识、时间和状态。关闭概览后停止轮询。 |
+
+### 数据存在哪里
+
+- **原始对话和用量记录由 Orca 管理。** 插件在内存中计算报表，不另存聊天记录，也不建立 Token 用量数据库。「会话事件」最多显示最近 200 条事件。关闭此选项只会隐藏列表，上下文仪表和报表仍可读取已加载的消息。
+- **偏好设置**保存在 Orca 的插件设置、外观设置和聊天窗口的本地存储中。本地存储使用 `obsidian-prism.chat.v1`、`obsidian-prism.pinned`、`obsidian-prism.overview.hidden`，其中包括你选入星图的 Bot 标识、概览固定状态和隐藏分区。
+- **安装记录**保存在插件目录的 `.horizon-local/follow.json`，包含本地路径、版本和文件指纹，请勿公开。Windows 安装器还会在 Orca 的 `resources/obsidian-prism-chat/` 下保存渲染入口备份和安装清单。Orca 可能记录插件设置或兼容性检查等诊断信息。
+
+**说明范围**　上述承诺只涵盖插件本身。Orca 和模型服务商仍会按各自的设置和政策处理正常聊天请求、历史记录、同步和额度查询。手动复制会话会把文字写入系统剪贴板，系统可能跨设备同步。提交公开 Issue 前，请先遮盖截图和日志中的敏感信息。
+
+[基础插件](src/worker.ts) · [上下文与报表](native/overview.js) · [用量与 Bot](native/metrics.js) · [转派追踪](native/orbit.js) · [偏好设置](native/chat.js) · [Windows 安装器](tools/chat-renderer.mjs)
+
 ## 项目与许可
 
-- 上游项目：**Obsidian Prism** — `@RMvdesi / RMvdesi/obsidian-prism`（Copyright (C) 2026 RMvdesi；上游运行包版本 v1.0.9-beta.2）
-- 原作者与仓库署名：**RMvdesi / obsidian-prism**（<https://github.com/RMvdesi/obsidian-prism>）
-- 移植信息：**2026-12-19** 移植为 Orca 官方插件 API 版本（`obsidian-prism-orca` 0.1.0 / manifestVersion 2 / trusted-worker / sandboxed-ui panel）。主要 Orca 改造：以 `src/worker.ts` + `panel/` 原生 ES modules 重写宿主集成；移除 CDP 注入、守护进程/侧车与 Antigravity 私有 DOM 选择器；新增 Orca 主题/终端主题映射、状态栏与命令、五态聚合与 done 脉冲、右侧栏微缩景箱（WebGL2 光幕、字符波纹、桌宠、贴壁试管、边框流光）以及纯 Node 程序化背景与图标生成器；桌宠/水波/光幕算法移植自上游并保留原署名。
-- 上游许可：**GPL-3.0-only**（含 Section 7 归属要求）；本插件沿用 **GPL-3.0-only**。`LICENSE` 在 GPL-3.0 原文前增加了修改声明（GPL 正文保持原样），`THIRD_PARTY_NOTICES.md` 保留上游全部第三方声明并追加 Orca 移植修改说明。
-- 上游组件声明：Obsidian Prism 吸收了若干 MIT 许可的开源组件（`0DNANCY/agy-claude-style` 等），其原始版权与 MIT 许可声明原样保留在 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) 中。**原发行包未附带独立的 `NOTICE` 文件，本移植也不依赖或引用任何单独的 `NOTICE` 文件**；许可与归属声明以本仓库的 `LICENSE` 与 `THIRD_PARTY_NOTICES.md` 为准。
-- 本插件是独立开源项目，与 Google LLC / Antigravity 无关联；原插件中面向 Antigravity 的 CDP 注入、守护进程、侧车与私有 DOM 选择器**均未搬运**，主题使用 Orca 官方插件 API。聊天、概览和系统外观联动依赖本地增强与 Orca 渲染进程的内部接口，版本升级后需要复核。
+本项目于 **2026-12-19** 首次移植到 Orca，整体按 [GPL-3.0-only](LICENSE) 发布。两款 Antigravity 上游插件各自保留原作者署名和许可。
+
+| 上游项目与所用版本 | 版权与许可 | 本项目的使用方式 |
+| --- | --- | --- |
+| [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism) · v1.0.9-beta.2 | © 2026 RMvdesi · [GPL-3.0-only](https://github.com/RMvdesi/obsidian-prism/blob/main/LICENSE) | 移植主题视觉设计、环境光、水波动效和桌宠 |
+| [WhiteBr1ck/agy-powertools](https://github.com/WhiteBr1ck/agy-powertools) · v2.20.12 | © 2026 WhiteBr1ck 及贡献者 · [MIT](https://github.com/WhiteBr1ck/agy-powertools/blob/main/LICENSE) | 参考用量统计面板，改编自 `lib/native-ui.js` 的五个组件为 `OverviewPinButton`、`FolderIcon`、`GitBranchIcon`、`Ring` 和 `SpeedIcon` |
+
+[PowerTools 的 MIT 声明](THIRD_PARTY_NOTICES.md#agy-powertools-22012)保留了原版权和许可全文。[第三方声明](THIRD_PARTY_NOTICES.md)还收录了 Obsidian Prism 的署名要求、其使用的 MIT 组件和移植修改说明。原发行包未附带独立的 `NOTICE` 文件。
+
+本项目独立开发，与 Google、Stably 及上游作者无隶属关系，也未获得其背书。主题使用 Orca 官方插件 API，聊天增强依赖 Orca 渲染进程的内部接口，升级后需复核兼容性。
 
 ## 插件设置
 
