@@ -93,7 +93,7 @@ const create = (tag, parent, className = "") => {
 function apply(patch) {
   ++revision;
   Object.assign(prefs,patch);
-  if("language" in patch)updateLanguage();
+  if("language" in patch){studio?.syncLanguage();updateLanguage()}
   paintShell();
   try { localStorage.setItem(key,JSON.stringify(prefs)); } catch {}
   for (const view of mounted.values()) view.configure();

@@ -432,8 +432,18 @@ try {
     savedLanguage=value;
     return {ok:true};
   };
-  await (await import("../native/host.js")).identifyPlugin();
+  // Start with a fresh studio. A previous tab visit must not be needed to save.
+  window.dispatchEvent(new Event("pagehide"));
+  window.dispatchEvent(new PageTransitionEvent("pageshow",{persisted:true}));
   $(".hs-rail").click();
+  const firstPicker=$(".hs-language select");
+  firstPicker.value="auto";
+  firstPicker.dispatchEvent(new Event("change"));
+  await wait(85);
+  check(savedLanguage==="auto"&&$(".hs-language select").value==="auto","save on first Tools page");
+  window.dispatchEvent(new Event("focus"));
+  await wait(70);
+  check($(".hs-language select").value==="auto","first save survives settings poll");
   $(".hs-header .hs-segments button:last-child").click();
   await wait(40);
   const {msg,languages}=await import("../native/i18n.js");

@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "obsidian-prism-orca",
   "name": "Obsidian Prism × PowerTools",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Orca themes, chat pets and local usage analytics, based on the Antigravity plugins Obsidian Prism and agy-powertools. I am stepping away from development and maintenance. Interested in taking over? Open an issue to request collaborator access.  ·  https://github.com/starryhe37/obsidian-prism-orca/issues  ·  Themes and terminal colors work through Orca. Chat visuals and analytics require the separate Windows renderer integration (Install.cmd). English by default, with a Follow Orca option.  ·  本插件基于 Antigravity 的 Obsidian Prism 和 agy-powertools。本人不再参与后续开发与维护。有意接手的朋友请在 GitHub Issues 联系我，我会邀请你成为协作者。聊天增强需另行安装。",
   "author": {
     "name": "starryhe37",

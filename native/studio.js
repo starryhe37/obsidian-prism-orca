@@ -6,7 +6,7 @@ import {landscape,mountForest} from "./forest.js";
 import {names,occasion} from "./calendar.js";
 import {mountDualMascotStage} from "../panel/mascot-rig.js";
 import {dashboard} from "./overview.js";
-import {pluginKey} from "./host.js";
+import {pluginKey,identifyPlugin} from "./host.js";
 export const petList=[["crab","c","螃蟹"],["cat","k","猫"],["dragon","d","小龙"],["whale","w","鲸鱼"]];
 export const habitats={auto:"随时间轮换",lamp:"台灯",lantern:"灯笼",candle:"蜡烛",campfire:"篝火",crystal:"水晶",starjar:"星星罐",cactus:"仙人掌",hourglass:"沙漏",coffee:"咖啡",books:"书本",vinyl:"唱片机"};
 const petSettings={pets:"showMascots",orcaWhale:"orcaWhale",coat:"rainbowCoat",habitats:"showHabitats"};
@@ -213,7 +213,10 @@ export function mountStudio({prefs,apply,read}){
     else report.reset();
   }
   async function fetchSettings(){
-    try{host=await window.api?.plugins?.getSettings?.({pluginKey})}catch{host=null}
+    try{
+      await identifyPlugin();
+      host=await window.api?.plugins?.getSettings?.({pluginKey});
+    }catch{host=null}
     if(!page.hidden&&!config.hidden&&!busy)drawSettings();
   }
   async function save(changes){
@@ -221,6 +224,12 @@ export function mountStudio({prefs,apply,read}){
     busy=true;notice.textContent="";
     const title=document.activeElement?.getAttribute("aria-label");
     try{
+      // The header is available on the initial report before any settings page opens.
+      // Read the active installation before writing so the next poll cannot revert it.
+      if(!host?.values && window.api?.plugins?.getSettings &&
+          Object.keys(changes).some(k=>powerKeys.has(k)||petSettings[k]||k.startsWith("host:"))){
+        await fetchSettings();
+      }
       const patch={};
       if(window.api?.plugins?.listThemes&&("restore" in changes||"scheme" in changes||"terminalBackgroundOpacity" in changes||"reduceVisualEffects" in changes||changes.palette&&changes.palette!=="custom")){
         const current=await saveAppearance(changes);
@@ -458,5 +467,5 @@ export function mountStudio({prefs,apply,read}){
   });
   observer.observe(document.body,{childList:true,subtree:true});
   ensureRail();markSettings();enhancePicker();
-  return {open,currentTab(){return page.hidden?null:section==="美化"?section:config.hidden?report.current:"设置"},refreshAppearance(){if(!busy&&!page.hidden&&!config.hidden&&section==="美化")drawSettings()},dispose(){for(const entry of levels.values())entry.remove();levels.clear();clearPreview();clearInterval(timer);abort.abort();observer.disconnect();page.remove();rail?.remove();document.querySelectorAll('.op-usage-link').forEach(n=>n.remove());document.querySelectorAll("[data-hs-settings]").forEach(n=>n.removeAttribute("data-hs-settings"))}};
+  return {open,syncLanguage(){if(!busy)lang.value=prefs.language},currentTab(){return page.hidden?null:section==="美化"?section:config.hidden?report.current:"设置"},refreshAppearance(){if(!busy&&!page.hidden&&!config.hidden&&section==="美化")drawSettings()},dispose(){for(const entry of levels.values())entry.remove();levels.clear();clearPreview();clearInterval(timer);abort.abort();observer.disconnect();page.remove();rail?.remove();document.querySelectorAll('.op-usage-link').forEach(n=>n.remove());document.querySelectorAll("[data-hs-settings]").forEach(n=>n.removeAttribute("data-hs-settings"))}};
 }
