@@ -2,7 +2,11 @@
 
 [English](README.md) · [下载发布包](https://github.com/starryhe37/obsidian-prism-orca/releases/latest) · [联系接手维护](https://github.com/starryhe37/obsidian-prism-orca/issues/new)
 
-> **招募维护者**　我不再参与本插件后续的开发与维护。如果你愿意接手，请在 [GitHub Issues](https://github.com/starryhe37/obsidian-prism-orca/issues) 介绍自己和维护计划。我会通过 Issue 联系你，邀请接手者成为仓库协作者，由其负责后续维护。
+> **招募维护者**
+>
+> 我不再参与后续开发和日常维护。如果你愿意接手，请在 [Issues](https://github.com/starryhe37/obsidian-prism-orca/issues/new) 里简单介绍你的维护计划和偏好的接手方式。你可以作为**协作者**负责维护，仓库仍保留在我名下。如果你愿意长期维护，也希望拥有仓库，我可以把**仓库所有权转给你**，自己退为协作者。
+>
+> [Orca 以仓库所有者作为插件发布者](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-catalog.md#publisher-names-and-trust)。已收录的仓库转让后，社区目录会暂停收录新版本，直到 Stably 确认变更。转让前我们会先和 Stably 确认是否需要重新上架。
 
 这是基于两款 Antigravity 插件 [RMvdesi 的 Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 和 [WhiteBr1ck 的 agy-powertools](https://github.com/WhiteBr1ck/agy-powertools) 制作的 Orca 社区移植版。主题通过 Orca 官方插件 API 加载。聊天、统计和桌宠互动需要单独安装 Windows 本地增强。
 

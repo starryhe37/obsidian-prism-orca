@@ -2154,7 +2154,7 @@ await test("manifest fields follow the v2 contract", () => {
   assert.equal(m.manifestVersion, 2);
   assert.equal(m.id, "obsidian-prism-orca");
   assert.equal(m.name, "Obsidian Prism × PowerTools");
-  assert.equal(m.version, "0.4.1");
+  assert.equal(m.version, "0.4.2");
   assert.equal(m.contributes.settings.find(s=>s.key==="language").default,"en");
   assert.equal(m.execution, "trusted-worker");
   assert.equal(m.pluginApi, 1);

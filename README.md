@@ -2,10 +2,15 @@
 
 [简体中文](README.zh-CN.md) · [Download a release](https://github.com/starryhe37/obsidian-prism-orca/releases/latest) · [Community catalog](https://www.onorca.dev/plugins/starryhe37/obsidian-prism-orca)
 
-> **Maintainer wanted**  
-> I am stepping away from development and maintenance. If you would like to take over, [open a GitHub issue](https://github.com/starryhe37/obsidian-prism-orca/issues/new) and describe what you would like to maintain. I will coordinate the handover there and invite the incoming maintainer as a repository collaborator.
+> **Maintainer wanted**
+>
+> I’m stepping away from development and maintenance. If you’d like to take over, [open an issue](https://github.com/starryhe37/obsidian-prism-orca/issues/new) with your plans and preferred role. You can maintain the plugin as a **collaborator** while the repository stays under my account. If you’re committing to long-term maintenance and would prefer **ownership**, I’m happy to transfer the repository to you and stay on as a collaborator.
+>
+> [Orca uses the repository owner as the publisher](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-catalog.md#publisher-names-and-trust). After a transfer, the community catalog pauses new versions of a listed plugin until Stably confirms the change. We’ll check with Stably before transferring to see whether a new listing is needed.
 
-> **招募维护者**　我不再参与后续开发和维护。有意接手的朋友请在 [Issues](https://github.com/starryhe37/obsidian-prism-orca/issues) 联系我，我会邀请接手者成为仓库协作者，由其负责后续维护。
+> **招募维护者**　我不再参与后续开发和日常维护。如果你愿意接手，请在 [Issues](https://github.com/starryhe37/obsidian-prism-orca/issues/new) 里简单介绍你的维护计划和偏好的接手方式。你可以作为**协作者**负责维护，仓库仍保留在我名下。如果你愿意长期维护，也希望拥有仓库，我可以把**仓库所有权转给你**，自己退为协作者。
+>
+> [Orca 以仓库所有者作为插件发布者](https://github.com/stablyai/orca/blob/main/docs/reference/plugin-catalog.md#publisher-names-and-trust)。已收录的仓库转让后，社区目录会暂停收录新版本，直到 Stably 确认变更。转让前我们会先和 Stably 确认是否需要重新上架。
 
 This independent community port brings together two Antigravity plugins, [RMvdesi’s Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) and [WhiteBr1ck’s agy-powertools](https://github.com/WhiteBr1ck/agy-powertools). It pairs editor and terminal colors with an optional Windows chat interface for watching bot handoffs, checking usage by model and customizing the composer.
 

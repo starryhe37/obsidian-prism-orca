@@ -3,8 +3,8 @@
   "manifestVersion": 2,
   "id": "obsidian-prism-orca",
   "name": "Obsidian Prism × PowerTools",
-  "version": "0.4.1",
-  "description": "Orca themes, chat pets and local usage analytics, based on the Antigravity plugins Obsidian Prism and agy-powertools. I am stepping away from development and maintenance. Interested in taking over? Open an issue to request collaborator access.  ·  https://github.com/starryhe37/obsidian-prism-orca/issues  ·  Themes and terminal colors work through Orca. Chat visuals and analytics require the separate Windows renderer integration (Install.cmd). English by default, with a Follow Orca option.  ·  本插件基于 Antigravity 的 Obsidian Prism 和 agy-powertools。本人不再参与后续开发与维护。有意接手的朋友请在 GitHub Issues 联系我，我会邀请你成为协作者。聊天增强需另行安装。",
+  "version": "0.4.2",
+  "description": "Orca themes, pets and local usage reports based on the Antigravity plugins Obsidian Prism and agy-powertools. Windows chat features require Install.cmd. I’m stepping away from development and maintenance. You can take over as a collaborator. If you plan to maintain the plugin long term and prefer ownership, I can transfer the repository to you and stay as a collaborator. Orca uses the owner as publisher and pauses catalog updates until Stably confirms a transfer. Contact me via https://github.com/starryhe37/obsidian-prism-orca/issues · 本插件基于 Antigravity 的 Obsidian Prism 和 agy-powertools，聊天增强需另行安装。我不再参与后续开发和日常维护。有意接手请在 GitHub Issues 联系我。你可以作为协作者接手。如果你愿意长期维护并希望拥有仓库，我可以把所有权转给你，自己退为协作者。Orca 以仓库所有者作为发布者，转让后新版本需等 Stably 确认变更后才能收录，转让前会先确认是否需要重新上架。",
   "author": {
     "name": "starryhe37",
     "url": "https://github.com/starryhe37/obsidian-prism-orca"
