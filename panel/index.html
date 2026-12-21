@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prism Stage</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="stage" class="prism-stage" data-state="idle" data-theme="obsidian-horizon" data-motion="auto" tabindex="-1">
+    <canvas id="aurora-canvas" class="prism-aurora-canvas" aria-hidden="true"></canvas>
+    <div id="starfield" class="prism-starfield" aria-hidden="true"></div>
+    <canvas id="ripple-canvas" class="prism-ripple-canvas" aria-hidden="true"></canvas>
+    <div id="rim-edge" class="prism-rim-edge" aria-hidden="true"></div>
+    <div id="stage-flash" class="prism-flash" aria-hidden="true"></div>
+
+    <header class="prism-hud">
+      <div id="state-badge" class="prism-badge" role="status" aria-live="polite">
+        <span class="prism-badge-dot" aria-hidden="true"></span>
+        <span id="state-label" class="prism-badge-label">Idle</span>
+      </div>
+      <div id="workspace-line" class="prism-workspace" hidden></div>
+      <button id="menu-toggle" class="prism-icon-btn" type="button" aria-label="预览与舞台菜单" aria-expanded="false" aria-controls="preview-menu" title="预览与舞台菜单">···</button>
+    </header>
+
+    <div id="preview-menu" class="prism-menu" role="group" aria-label="预览与舞台菜单（按钮组，Esc 关闭）" data-prism-rim="1" hidden>
+      <div class="prism-menu-section">
+        <div class="prism-menu-title">五态预览</div>
+        <div class="prism-menu-row" id="state-preview-row"></div>
+        <button id="preview-auto" class="prism-menu-btn prism-menu-btn-wide" type="button">跟随真实状态</button>
+      </div>
+      <div class="prism-menu-section">
+        <div class="prism-menu-title">喂食与互动</div>
+        <div class="prism-menu-row">
+          <button class="prism-menu-btn" type="button" data-demo="feedDonut">甜甜圈</button>
+          <button class="prism-menu-btn" type="button" data-demo="feedCoffee">咖啡</button>
+          <button class="prism-menu-btn" type="button" data-demo="poke">连戳</button>
+          <button class="prism-menu-btn" type="button" data-demo="theater">小剧场</button>
+        </div>
+      </div>
+      <div class="prism-menu-section">
+        <div class="prism-menu-title">试管水位</div>
+        <div class="prism-menu-row">
+          <button class="prism-menu-btn" type="button" data-water="-0.15">−15%</button>
+          <button class="prism-menu-btn" type="button" data-water="0.15">+15%</button>
+          <button class="prism-menu-btn" type="button" data-water="to:0.86">注满</button>
+          <button class="prism-menu-btn" type="button" data-demo="doze">打盹</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mascot-layer" class="prism-mascot-stage" aria-label="微缩景箱桌宠舞台"></div>
+
+    <div id="vial" class="prism-vial" tabindex="0" role="img" aria-label="上下文 token 水位试管">
+      <canvas id="vial-canvas" class="prism-vial-canvas" aria-hidden="true"></canvas>
+      <div id="vial-tip" class="prism-vial-tip" role="tooltip" hidden></div>
+    </div>
+
+    <div id="controls" class="prism-controls" role="group" aria-label="Prism 舞台控制条" data-prism-rim="1">
+      <div id="theme-dots" class="prism-control-group" role="group" aria-label="主题快捷切换"></div>
+      <div id="camp-toggles" class="prism-control-group" role="group" aria-label="上阵桌宠快捷开关"></div>
+      <div class="prism-control-group">
+        <button id="ctl-intensity" class="prism-ctl-btn" type="button" aria-label="切换环境光强度" title="环境光强度">光</button>
+        <button id="ctl-motion" class="prism-ctl-btn" type="button" aria-label="切换动效模式" title="动效模式">动</button>
+        <button id="ctl-coat" class="prism-ctl-btn" type="button" aria-label="切换彩虹披风" title="彩虹披风">披</button>
+      </div>
+    </div>
+
+    <div id="toast" class="prism-toast" role="status" aria-live="polite" hidden></div>
+    <div id="sr-live" class="prism-sr-only" aria-live="polite"></div>
+  </main>
+  <script type="module" src="./stage-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{
+  "ffmpeg": "ffmpeg.exe",
+  "pipe": true,
+  "themes": [
+    {
+      "id": "obsidian-horizon",
+      "notes": "Blue and cyan chat glow, 6s breath, 12s cyan and iris orbit, feathered margins",
+      "mp4Bytes": 446701,
+      "webpBytes": 6346,
+      "baseMeanLuminance": 0.0475,
+      "peakChannel": 235,
+      "peakCap": 235,
+      "loopMaxDiff": 0,
+      "loopChangedBytes": 0,
+      "mp4Sha256": "789f5bdcc93524d669f9499f1bbc487ad1b7aafd4a176d140820ba57e235c9ef",
+      "webpSha256": "1a7a5fa44cc389b657431f1d3a83cda1bb3e153fb18983d085ad3ee4532a9513",
+      "decodedLoop": {
+        "seamMeanAbs": 0.5051,
+        "seamMaxAbs": 17,
+        "adjacentMeanAbs": [
+          0.2153,
+          0.4774,
+          0.12
+        ],
+        "adjacentMaxAbs": [
+          15,
+          16,
+          9
+        ],
+        "meanLimit": 1.7638,
+        "maxLimit": 36,
+        "pass": true
+      }
+    },
+    {
+      "id": "horizon-light",
+      "notes": "light #EEF3F9 base + top diagonal caustic bands <=20% opacity, faint bottom reflection, dots bottom 25%",
+      "mp4Bytes": 777548,
+      "webpBytes": 9754,
+      "baseMeanLuminance": 0.968,
+      "peakChannel": 254,
+      "peakCap": 255,
+      "loopMaxDiff": 0,
+      "loopChangedBytes": 0,
+      "mp4Sha256": "08f4b9370454876ea847daa2c659a8ec5bc89a02bdca702d14634e3529a82fc2",
+      "webpSha256": "d7e0583354ecd37a8fc37e124242a305ca87b4c46c04ea0af07addd5bb351f55",
+      "decodedLoop": {
+        "seamMeanAbs": 0.3661,
+        "seamMaxAbs": 11,
+        "adjacentMeanAbs": [
+          0.0878,
+          0.3624,
+          0.074
+        ],
+        "adjacentMaxAbs": [
+          6,
+          11,
+          5
+        ],
+        "meanLimit": 1.5798,
+        "maxLimit": 29,
+        "pass": true
+      }
+    }
+  ],
+  "iconBytes": 8168
+}

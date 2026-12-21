@@ -1,0 +1,136 @@
+{
+  "id": "obsidian-prism-trio",
+  "displayName": "Prism · 蓝鲸、猫与小龙",
+  "description": "Obsidian Prism by RMvdesi · GPL-3.0-only · Orca trio",
+  "spritesheetPath": "trio.png",
+  "frame": {
+    "width": 264,
+    "height": 96
+  },
+  "fps": 8,
+  "defaultAnimation": "idle",
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 8,
+      "frameDurationsMs": [
+        380,
+        380,
+        380,
+        380,
+        380,
+        380,
+        380,
+        380
+      ]
+    },
+    "running-right": {
+      "row": 1,
+      "frames": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "running-left": {
+      "row": 2,
+      "frames": 8,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "waving": {
+      "row": 3,
+      "frames": 6,
+      "frameDurationsMs": [
+        170,
+        170,
+        170,
+        170,
+        170,
+        170
+      ]
+    },
+    "jumping": {
+      "row": 4,
+      "frames": 8,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ]
+    },
+    "failed": {
+      "row": 5,
+      "frames": 6,
+      "frameDurationsMs": [
+        310,
+        310,
+        310,
+        310,
+        310,
+        310
+      ]
+    },
+    "waiting": {
+      "row": 6,
+      "frames": 8,
+      "frameDurationsMs": [
+        280,
+        280,
+        280,
+        280,
+        280,
+        280,
+        280,
+        280
+      ]
+    },
+    "running": {
+      "row": 7,
+      "frames": 8,
+      "frameDurationsMs": [
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130,
+        130
+      ]
+    },
+    "review": {
+      "row": 8,
+      "frames": 8,
+      "frameDurationsMs": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+      ]
+    }
+  }
+}

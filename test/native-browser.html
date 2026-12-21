@@ -1,0 +1,468 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../native/chat.css">
+<style>
+body{background:#11141b;color:white}
+.native-chat-appearance{width:740px; height:500px; display:flex;flex-direction:column;justify-content:flex-end; padding:8px}
+.native-chat-composer-card{border:1px solid gray;contain:paint;height:105px;border-radius:14px;background:#1a202c}
+[data-native-chat-composer-tray-frame]{height:36px;background:#182136;border-radius:10px;}
+</style>
+<button data-app-rail-item=plugins>插件</button><output>PENDING</output>
+<div class="native-chat-appearance">
+<div data-native-chat-scroll>
+  <div data-native-chat-message-id="a" data-native-chat-message-author="agent"><p class="native-chat-markdown">Hello</p></div>
+  <div data-native-chat-message-id="b"><p class="native-chat-markdown">Hidden system</p></div>
+</div>
+<div data-native-chat-composer-tray-stack><div data-native-chat-composer-tray-frame></div></div>
+<div data-native-chat-composer-scope><div class="native-chat-composer-card"><textarea></textarea><div data-composer-control="model" style="display:flex;align-items:center"><button>Model</button></div><div data-composer-control="context">Native ring</div></div></div>
+</div>
+<script type="module">
+const check = (v,msg) => { if (!v) throw Error(msg); };
+const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
+const $ = s => document.querySelector(s);
+const report = $("output");
+try {
+  localStorage.setItem("obsidian-prism.chat.v1",JSON.stringify({language:"zh"}));
+  window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 16);
+  window.cancelAnimationFrame = clearTimeout;
+  // Virtual time may not deliver intersection entries in headless Chrome.
+  window.IntersectionObserver=class {observe(){} disconnect(){}};
+  localStorage.removeItem("obsidian-prism.pinned");
+  $("[data-native-chat-scroll]").__reactFiber$test={memoizedProps:{session:{messages:[
+    {id:"a",timestamp:1000,role:"assistant",blocks:[{type:"tool-call",name:"update_steps",input:{steps:[{title:"<img onerror=x>",status:"done"}]}}]},
+    {id:"b",role:"system",blocks:[]},
+    {id:"c",role:"assistant",timestamp:1200,model:"Test model",usage:{outputTokens:100},blocks:[{type:"text",text:"Answer"}]}
+  ]},contextUsage:{estimated:true,percentage:33,usedTokens:330,windowTokens:1000}}};
+  let answer=null;
+  window.api={rateLimits:{get:async()=>({antigravity:{buckets:[{name:"Gemini Models · Weekly",usedPercent:98}]}})},runtime:{call:async({method})=>({ok:true,result:method==="bots.request.outcome"?{outcome:answer,delivered:true}:method==="bots.list"?{bots:[{id:"b",name:"Test Bot"}]}:{chats:[{chatId:"work",live:"replying",title:"Task B"}]}})},plugins:{list:async()=>[
+    {pluginKey:"a.b",name:"Plugin example",version:"1.2",status:"running",panels:[{id:"a",title:"demo"}]},
+    {pluginKey:"c.d",status:"idle"},{pluginKey:"e.f",status:"disabled"}
+  ]}};
+  await import("../native/chat.js");
+  await wait(120);
+  const card = $(".native-chat-composer-card");
+  check(getComputedStyle(card).backgroundColor==="rgb(20, 21, 26)","composer tint");
+  $(".op-tab").click();
+  check(!$(".op-fold").open && !$(".op-foot").getClientRects().length && $(".hs-status").innerText.includes("1 / 1") && !$(".op-sheet").innerText.includes("33%") && $(".hs-meters").innerText.includes("33%"),"whole stack collapsed "+$(".op-fold").outerHTML.slice(0,220));
+  check($(".hs-meters").parentElement===$("[data-composer-control=model]")&&!$(".hs-meters").innerText.includes("≈")&&$(".hs-meter").title.includes("估算")&&!$("[data-composer-control=context]").getClientRects().length,"single native toolbar");
+  await wait(65);
+  const sky=$(".op-sky"), planet=$(".op-planet");
+  check(planet&&planet.dataset.live==="true"&&!sky.querySelector("path"),"active with no invented routes");
+  check(!sky.closest("details")&&$(".op-fold").previousElementSibling===sky,"orbit is separate from the task disclosure");
+  check(getComputedStyle(planet.firstChild,"::after").animationName==="op-ring"&&getComputedStyle($(".op-sun i"),"::after").content==="none","live ring only");
+  const initial=planet.getBoundingClientRect().left;
+  await wait(390);
+  check(Math.abs(planet.getBoundingClientRect().left-initial)>1&&Number(getComputedStyle(planet).getPropertyValue("--size"))===1,"active Bot remains on its orbit");
+  for(const suffix of [""," svg"]){
+    const pin=$(".op-pin"+suffix).getBoundingClientRect(),close=$(".op-custom"+suffix).getBoundingClientRect();
+    const arrow=$(".op-chevron"+suffix).getBoundingClientRect();
+    check(arrow.width===close.width&&arrow.height===close.height&&Math.abs(arrow.right-close.right)<1,"task chevron aligned with section menu "+[arrow.right,close.right]);
+    check(pin.width===close.width&&pin.height===close.height&&pin.top===close.top,"matching icon boxes");
+  }
+  const {createOrbit}=await import("../native/orbit.js");
+  const fixture=document.createElement("div");fixture.className="op-sky";document.body.append(fixture);
+  const chart=createOrbit(fixture,()=>true);
+  const bots=["a","b","c"].map(botId=>({botId,name:botId,live:false}));
+  chart.update(bots,{requests:[{to:"a",waiting:true},{from:"a",to:"b",waiting:true},{from:"b",to:"a",waiting:true}]},false);
+  const cables=[...fixture.querySelectorAll("g")];
+  check(cables.length===3&&new Set(cables.map(c=>getComputedStyle(c.querySelector(".cable")).stroke)).size===3,"sender colors");
+  check(cables[1].querySelector(".dot").getAttribute("d")!==cables[2].querySelector(".dot").getAttribute("d"),"mutual traffic");
+  check(fixture.querySelectorAll('[data-live=true]').length===3,"unrelated planet rests");
+  fixture.setAttribute("data-hs-calm","");
+  fixture.parentNode.setAttribute("data-hs-calm","");
+  check(getComputedStyle(cables[0].querySelector(".dot")).animationName==="none","calm mode disables flow");
+  fixture.parentNode.removeAttribute("data-hs-calm");
+  chart.update(bots,{requests:[]},false);
+  check(!fixture.querySelector("ellipse")&&fixture.querySelectorAll(".op-planet[data-star=true]").length===3,"resting stars, no visible tracks");
+  check(!fixture.querySelector("path,[data-live=true]"),"no stale traffic or rings");
+  chart.dispose();fixture.remove();
+  // The Bot row mounts a workspace-details hover card in a Radix portal
+  // *after* the pointer stops. It has no dialog role.
+  const overlay=document.createElement("div");
+  overlay.setAttribute("data-radix-popper-content-wrapper","");
+  overlay.style.cssText="position:fixed;left:420px;top:100px;z-index:9999";
+  document.body.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,clientX:397,clientY:110}));
+  await wait(60);
+  const slots=["hover-card","context-menu","context-menu-sub","popover","select","tooltip",
+    "dropdown-menu","dropdown-menu-sub","dialog","command-dialog","sheet"];
+  for(const slot of slots){
+    const popup=document.createElement("div");
+    popup.dataset.slot=slot+"-content";
+    popup.style.cssText="width:240px;height:130px;box-sizing:border-box;overflow:auto";
+    popup.innerHTML="<div style='height:350px'>Bot details</div>";
+    overlay.append(popup);document.body.append(overlay);
+    await wait(65);
+    const spec=getComputedStyle(popup);
+    check(popup.dataset.opSurface&&Number(popup.style.getPropertyValue("--op-light"))>.75&&
+      Number.parseFloat(spec.getPropertyValue("--op-light-x"))===-23,slot+" stationary hover");
+    check(spec.backgroundImage.includes("radial-gradient")&&spec.backgroundColor!=="rgba(0, 0, 0, 0)"&&
+      spec.borderTopColor==="rgba(0, 0, 0, 0)",slot+" continuous border");
+    if(slot==="hover-card"){
+      const atRest=spec.backgroundImage;
+      popup.scrollTop=80;
+      await wait(45);
+      check(getComputedStyle(popup).backgroundImage===atRest&&popup.scrollTop===80,"fixed scroll edge");
+      popup.setAttribute("role","dialog");
+      const picker=document.createElement("div");picker.dataset.agentLaunchPicker="true";popup.append(picker);
+      await wait(45);
+      check(!picker.dataset.opSurface,"one edge per picker");
+    }
+    popup.remove();await wait(36);
+    check(!popup.dataset.opSurface&&!popup.style.getPropertyValue("--op-light"),"clean up "+slot);
+  }
+  for(const attrs of ['class="fixed bg-popover border-floating-border"','data-terminal-search-root',
+    'role="listbox" class="absolute"','data-agent-launch-pane-notice','data-sonner-toast data-styled="true"',
+    'class="absolute shadow-floating bg-popover/95"','class="absolute shadow-floating bg-card"']){
+    overlay.innerHTML='<div '+attrs+' style="width:300px;height:80px"></div>';
+    await wait(40);
+    check(overlay.firstChild.dataset.opSurface==="panel"&&Number(overlay.firstChild.style.getPropertyValue("--op-light"))>.75,"custom popups "+attrs);
+  }
+  overlay.replaceChildren();
+  const label=document.createElement("button");
+  label.dataset.slot="hover-card-trigger";
+  label.style.cssText="position:fixed;top:100px;left:82px;width:330px;height:40px";
+  document.body.append(label);
+  label.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,clientX:130,clientY:120}));
+  await wait(50);
+  overlay.innerHTML='<div data-slot="hover-card-content" style="width:300px;height:120px"></div>';
+  await wait(65);
+  check(Number(overlay.firstChild.style.getPropertyValue("--op-light"))>.65,"wide Bot trigger lights its facing edge");
+  label.remove();overlay.remove();
+  const footer=document.createElement("div");
+  footer.dataset.orcaStatusBar="";
+  footer.style.cssText="position:fixed;left:0;bottom:0;width:100%;display:flex;z-index:15000";
+  footer.innerHTML='<div data-usage-row style="display:flex"><button data-usage-trigger><span><svg width="12" height="12"></svg></span> 92%</button><button data-usage-refresh><svg></svg></button></div><span style="flex:1"></span><button data-tone="accent"><svg width="12"></svg> OP</button><button style="height:18px"><svg height="12"></svg></button><button data-status-bar-attention><svg></svg>2</button>';
+  document.body.append(footer);
+  for(const [scale,barHeight,hit,glyph] of [["normal",26,22,14],["large",32,28,16]]){
+    document.documentElement.dataset.hsIcons=scale;
+    const region=footer.getBoundingClientRect();
+    check(region.height===barHeight,scale+" status height");
+    for(const button of footer.querySelectorAll("button")){
+      const area=button.getBoundingClientRect(),icon=button.querySelector("svg").getBoundingClientRect();
+      check(area.height===hit&&area.width>=hit&&icon.width===glyph&&icon.height===glyph,scale+" status geometry "+[area.width,area.height,icon.width]);
+      check(icon.left-area.left>=3&&icon.top-area.top>=2&&region.bottom-area.bottom>=1,scale+" icon clearance "+[button.outerHTML,icon.left-area.left,icon.top-area.top,region.bottom-area.bottom]);
+      check(document.elementFromPoint(area.left+3,area.top+area.height/2)?.closest("button")===button,scale+" clickable inset");
+    }
+  }
+  footer.remove();
+  const sheet=$(".op-sheet").getBoundingClientRect();
+  const near=async x=>{
+    document.body.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,clientX:sheet.left-x,clientY:sheet.top+28}));
+    await wait(40);
+    return Number($(".op-sheet").style.getPropertyValue("--op-light"));
+  };
+  const far=await near(160), mid=await near(86), close=await near(14);
+  check(far===0 && mid>0 && close>mid,"gradual pre-hover edge");
+  $(".hs-rail").click();
+  check(!$(".hs-studio").hidden && $(".op-report").querySelectorAll(".hs-sparkline").length===3&&$(".hs-matrix").children.length===371,"dashboard");
+  check(!$(".op-trigger"),"no composer launcher");
+  const modelFilter=$('[aria-label="按模型筛选用量"]');
+  modelFilter.value="Test model";modelFilter.dispatchEvent(new Event("change"));
+  check($(".hs-stats").textContent.includes("100")&&$(".hs-timeline span").textContent==="Test model","filter model activity");
+  const tabs=document.querySelectorAll(".op-dashboard .op-pages button");
+  tabs[1].click();
+  check(Array.from(document.querySelectorAll(".op-event")).some(r=>r.innerText.includes("update_steps")) && !$(".op-event img"),"event type only");
+  $(".op-filters input").value="No match";
+  $(".op-filters input").dispatchEvent(new Event("input"));
+  check(!$(".op-event"),"filter events");
+  tabs[2].click();
+  check($(".op-report").innerText.includes("670"),"remaining tokens");
+  tabs[3].click();
+  check($(".op-report").innerText.includes("update_steps"),"tools");
+  Array.from(tabs).find(b=>b.textContent==="设置").click();await wait(45);
+  check($(".hs-roster").textContent.includes("Test Bot"),"bot roster selector");
+  $(".hs-roster button:last-child").click();await wait(45);
+  check($(".hs-roster button:last-child").ariaPressed==="true","select visible bot");
+  $(".hs-roster button:first-of-type").click();
+  $(".hs-header .hs-segments button:last-child").click();
+  $('[aria-label="图标大小 · 默认"]').click();
+  check(document.documentElement.dataset.hsIcons==="normal","standard icons");
+  $('[aria-label="图标大小 · 稍大"]').click();
+  check(document.documentElement.dataset.hsIcons==="large","large icons");
+  check($(".hs-preset") && $(".hs-config").innerText.includes("字符水波"),"appearance");
+  $(".hs-preset button:last-child").click();
+  check(card.dataset.opMode==="off","preset");
+  $(".hs-preset button").click();
+  const category=label=>Array.from(document.querySelectorAll(".hs-categories button")).find(b=>b.textContent===label);
+  await wait(65);category("节日氛围").click();
+  const preview=$(".hs-sample"), select=$(".hs-setting select");
+  check(select.options.length===14,"13 scenes plus automatic mode");
+  preview.scrollIntoView({block:"center"});await wait(160);
+  for(const option of Array.from(select.options).slice(1)){
+    select.value=option.value;select.dispatchEvent(new Event("change"));
+    check(preview.dataset.scene===option.value && preview.firstElementChild.width>0,"season preview "+[option.value,preview.dataset.scene,preview.clientHeight,preview.getBoundingClientRect().y]);
+  }
+  const ink=(canvas,portion=1)=>canvas.getContext("2d").getImageData(0,0,canvas.width,Math.floor(canvas.height*portion)).data.some((v,i)=>i%4===3&&v>0);
+  const still=preview.firstElementChild,flakes=preview.lastElementChild;
+  check(preview.dataset.scene==="christmas"&&ink(still)&&!ink(still,.35)&&ink(still,.8)&&!ink(flakes),"quiet snow on rim only");
+  check(still.getContext("2d").getImageData(Math.floor(still.width/2),still.height-1,1,1).data[3]>200,"snow touches the bottom pixel");
+  preview.dispatchEvent(new PointerEvent("pointerenter"));await wait(100);
+  check(ink(flakes),"hover reveals falling snow");
+  preview.dispatchEvent(new PointerEvent("pointerleave"));
+  check(!ink(flakes),"leaving clears snow");
+  const samples=Array.from(document.querySelectorAll(".hs-seasons button"));
+  check(new Set(samples.map(b=>b.firstChild.toDataURL())).size===13,"four seasons and nine festive decorations");
+  samples.find(b=>b.dataset.scene==="halloween").click();
+  check(!preview.querySelector(".hs-ghost").hidden&&getComputedStyle(preview.querySelector(".hs-ghost")).animationName==="hs-haunt","floating ghost");
+  samples.find(b=>b.dataset.scene==="festival").click();
+  check(preview.querySelector(".hs-ghost").hidden&&getComputedStyle(preview.querySelector(".hs-swing")).animationName==="hs-sway","only the swing remains");
+  samples[1].click();
+  check(select.value==="summer"&&preview.dataset.scene==="summer"&&ink(still,.8),"summer canopy preview");
+  check($(".hs-forest").hidden,"preview does not change current chat");
+  $(".hs-switch").click();
+  await wait(100);
+  check(!$(".hs-forest").hidden && $(".hs-forest").dataset.scene,"live calendar");
+  const gap=$("[data-native-chat-composer-tray-frame]").getBoundingClientRect().top-$(".hs-forest").getBoundingClientRect().bottom;
+  check(gap>0&&gap<=1.5,"small snow gap "+gap);
+  check($(".op-dock").getBoundingClientRect().right-$(".op-dock .op-actors").getBoundingClientRect().right>=20,"prop inset");
+  check($(".hs-forest").parentElement===$(".op-dock")&&$(".hs-forest").offsetWidth<=card.offsetWidth,"never a page backdrop");
+  $(".hs-switch").click();
+  category("外观与版面").click();
+  $('[aria-label="主题配色方案 · 自设定"]').click();
+  const opacity=$('input[aria-label="Orca 背景不透明度"]');
+  opacity.value="47";opacity.dispatchEvent(new Event("input"));
+  check(opacity.getAttribute("aria-valuetext")==="47%","opacity feedback");
+  opacity.dispatchEvent(new Event("change"));
+  check($('input[aria-label="Orca 背景不透明度"]').value==="47","retain saved opacity");
+  const paper=$('input[aria-label="背景色"]');
+  paper.value="#182838";paper.dispatchEvent(new Event("change"));
+  check(getComputedStyle($(".native-chat-appearance")).backgroundColor==="rgb(24, 40, 56)","custom palette "+[getComputedStyle($(".native-chat-appearance")).backgroundColor,$(".native-chat-appearance").dataset.hsPalette,$(".native-chat-appearance").style.getPropertyValue("--op-paper")]);
+  check(!$('[aria-label="主题配色方案 · 跟随当前主题"]'),"no host palette");
+  $('[aria-label="主题配色方案 · Obsidian 深空"]').click();
+  $('[aria-label="主题配色方案 · Alabaster 暖岩"]').click();
+  check(getComputedStyle($(".native-chat-appearance")).backgroundColor==="rgb(22, 19, 16)","warm stays dark");
+  $('[aria-label="Orca 明暗模式 · 浅色"]').click();
+  check(getComputedStyle($(".native-chat-appearance")).backgroundColor==="rgb(242, 234, 219)"&&getComputedStyle($(".hs-studio")).backgroundColor==="rgb(242, 234, 219)","warm light studio and chat");
+  $('[aria-label="主题配色方案 · Obsidian 深空"]').click();
+  check(getComputedStyle($(".native-chat-appearance")).backgroundColor==="rgb(238, 243, 249)","obsidian stays light");
+  $('[aria-label="Orca 明暗模式 · 深色"]').click();
+  category("聊天桌宠").click();
+  check(!category("舞台")&&$(".hs-cast .prism-habitat-prop"),"integrated habitat");
+  $('[aria-label="上阵 · 小龙"]').click();await wait(75);
+  check(!$(".hs-cast [data-mascot-id=dragon]")&&!$(".op-dock [data-mascot-id=dragon]"),"live roster");
+  $('[aria-label="上阵 · 小龙"]').click();await wait(75);
+  $(".hs-close").click();
+  check(!$(".hs-sample") && !$(".op-hub"),"release preview");
+  const picker=document.createElement("div");
+  picker.innerHTML='<div><div role="slider" aria-valuemin="0" aria-valuemax="4" aria-valuenow="4" aria-valuetext="最大"><span data-effort-thumb></span></div></div>';
+  document.body.append(picker);await wait(40);
+  check($(".op-usage-link")&&document.querySelectorAll(".hs-meter").length===2,"reasoning stays in menu");
+  check(document.querySelectorAll(".hs-effort-fill i").length===32&&$(".hs-effort-label strong").textContent==="最大","native slider star field");
+  const slider=$('[role="slider"]');
+  slider.ariaValueNow="2";slider.ariaValueText="中";await wait(32);
+  check(slider.style.getPropertyValue("--effort")==="0.5"&&$(".hs-effort-label strong").textContent==="中","track provider level");
+  $(".op-usage-link").click();await wait(40);
+  check($(".hs-usage-flyout").matches(":popover-open")&&$(".hs-studio").hidden,"usage is a submenu");
+  check($(".hs-quotas").innerText.includes("剩余 2%")&&$(".hs-quotas").innerText.includes("周限额"),"localized account quotas");
+  $(".hs-usage-flyout .hs-detail").click();
+  check($(".op-report").innerText.includes("按模型统计"),"model usage link");
+  $(".hs-close").click();picker.remove();
+  $(".hs-meter:first-of-type").click();
+  check($(".hs-pop").innerText.includes("670"),"context details");
+  $(".hs-pop").hidePopover();
+  $(".op-fold summary").click();
+  await wait(80);
+  check(!$(".op-sheet").innerText.includes("33%") && $(".hs-bot small").innerText.includes("Test model") && $("button.hs-bot").innerText.includes("Task B") && $("button.hs-bot").dataset.live==="true","bot status");
+  check(!$(".op-task").getClientRects().length, "collapsed by default");
+  $(".op-expand").click();
+  check($(".op-task").innerText.includes("<img") && !$(".op-task img"),"task text");
+  const nav=$(".op-nav");
+  check(nav.querySelectorAll(".op-route").length===4,"host routes");
+  $(".op-plugins").dispatchEvent(new PointerEvent("pointerover",{bubbles:true,pointerType:"mouse"}));
+  await wait(200);
+  check(document.querySelectorAll(".op-plugin-entry").length===2,"enabled plugins on hover");
+  $(".op-plugin-entry").click();
+  check($(".op-launch").innerText.includes("demo"),"plugin detail");
+  $(".op-back").click();
+  document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));
+  check(!$(".op-plugin-menu"),"dismiss plugin flyout");
+  const search = $(".op-foot input");
+  search.value="Hello";
+  search.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));
+  check($(".op-foot small").innerText.includes("1 / 1"),"search assistant");
+  search.value="Hidden system";
+  search.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));
+  check($(".op-foot small").innerText.includes("无匹配"),"skip system");
+  $(".op-pin").click();
+  check($(".op-pin").getAttribute("aria-pressed")==="true","pinned");
+  const wide=$(".native-chat-appearance");
+  wide.style.width="960px";window.dispatchEvent(new Event("resize"));
+  await wait(120);
+  const field=$(".op-wave");
+  for(let i=0;i<12 && !wide.classList.contains("op-reserve");i++)await wait(30);
+  check(wide.classList.contains("op-reserve") && field.clientWidth===wide.clientWidth,"pinned gutter "+[wide.className,field.clientWidth,wide.clientWidth,field.width,field.hidden]);
+  const viewport=$("[data-native-chat-scroll]");
+  const right=el=>el.getBoundingClientRect().right;
+  const edge=()=>right(wide)-parseFloat(getComputedStyle(wide).paddingRight);
+  const scope=$("[data-native-chat-composer-scope]");
+  const checkGutter=label=>{
+    check(Math.abs(right(viewport)-edge())<1,label+" scrollbar at pane edge");
+    check(right(viewport.firstElementChild)<=edge()-300,label+" transcript clear of overview");
+    check(Math.abs(right(scope)-(edge()-302))<1,label+" composer clear of overview");
+  };
+  checkGutter("project");
+  const wrapper=document.createElement("div"),chatBody=document.createElement("div");
+  wide.insertBefore(wrapper,viewport);wrapper.append(chatBody,$("[data-native-chat-composer-tray-stack]"),scope);chatBody.append(viewport);
+  viewport.style.cssText="height:62px;overflow-y:scroll;scrollbar-gutter:stable both-edges";
+  checkGutter("nested Bot");
+  viewport.scrollTop=10;
+  check(viewport.scrollTop>0,"native scroller still scrolls");
+  wide.style.width="780px";await wait(140);
+  check(!wide.classList.contains("op-reserve")&&Math.abs(right(scope)-edge())<1&&parseFloat(getComputedStyle(viewport).paddingRight)===0,"narrow layout clears reservation");
+  wrapper.replaceWith(viewport,$("[data-native-chat-composer-tray-stack]"),scope);
+  viewport.style.cssText="";wide.style.width="960px";await wait(160);
+  checkGutter("resized");
+  // When the chat loads after a fixed-width card, the card moves but does not resize.
+  card.style.cssText="width:355px;margin-inline:auto";
+  const late=document.createElement("div");wide.insertBefore(late,viewport);late.append(scope);
+  viewport.remove();await wait(110);
+  const beforeAttach=card.getBoundingClientRect().left;
+  late.prepend(viewport);await wait(145);
+  check(beforeAttach-card.getBoundingClientRect().left>140 &&
+    Math.abs($(".op-dock").getBoundingClientRect().left-card.getBoundingClientRect().left)<1,"dock follows delayed transcript "+[beforeAttach,$(".op-dock").getBoundingClientRect().left,card.getBoundingClientRect().left]);
+  card.style.cssText="";late.replaceWith(viewport,$("[data-native-chat-composer-tray-stack]"),scope);await wait(100);
+  const rightInk=()=>field.getContext("2d").getImageData(780,340,170,140).data.reduce((v,n,i)=>i%4===3?Math.max(v,n):v,0);
+  window.dispatchEvent(new Event("resize"));await wait(120);
+  const base=rightInk(),area=field.getBoundingClientRect();
+  wide.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,clientX:area.left+850,clientY:area.top+395}));
+  await wait(115);
+  check(base>0 && rightInk()>base+15,"interactive glyphs below the pinned overview "+[field.width,base,rightInk()]);
+  const session=$("[data-native-chat-scroll]").__reactFiber$test.memoizedProps.session;
+  session.messages.push({role:"user",timestamp:Date.now()-300000,blocks:[{type:"text",text:"Next"}]},{role:"assistant",blocks:[{type:"text",text:"Hello"}]});
+  const tray=document.createElement("div");tray.setAttribute("data-native-chat-tasks-slot","");tray.textContent="任务 2 / 5";$("[data-native-chat-composer-tray-frame]").append(tray);
+  await wait(1000);
+  check($(".hs-status").innerText.includes("2 / 5")&&$(".op-fold summary .op-meter i").style.width==="40%","host task count when no tool plan");
+  tray.remove();await wait(1000);
+  check($(".hs-status").innerText.includes("暂无任务清单"),"ordinary prose does not mean completed");
+  session.messages.push({role:"system",timestamp:Date.now()-220000,blocks:[{type:"text",botRequest:{toBotId:"b",messageId:"test"}}]});
+  await wait(1100);
+  check($(".hs-status").innerText.includes("等待 Bot 回复")&&$(".op-sky g[data-source='@main'][data-target=b] .dot"),"pending request in a quiet chat");
+  check(getComputedStyle($(".op-sky .dot")).animationName==="op-route"&&getComputedStyle($(".op-sun i"),"::after").animationName==="op-ring","lit cable and active ring");
+  check($(".hs-transfers").textContent.includes("主聊 → Test Bot"),"show actual assignment");
+  answer="answered";await wait(1100);
+  check($(".op-sky g[data-source=b]"),"reply travels back");
+  await wait(3200);
+  check(!$(".op-sky g")&&$(".hs-status").innerText.includes("Bot 已回复")&&getComputedStyle($(".op-sun i"),"::after").content==="none","reply stops cable and ring "+[!!$(".op-sky g"),$(".hs-status").innerText,getComputedStyle($(".op-sun i"),"::after").content]);
+  $(".op-pin").click();
+  wide.style.width="";
+  $(".op-custom").click();
+  const part=$('[data-option=sky]');
+  part.click();check(sky.hidden,"hide section");part.click();check(!sky.hidden,"show section");
+  $(".op-custom").click();
+  $(".op-pin").dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+  await wait(100);
+  check($(".op-sheet").hidden && !$(".op-tab").hidden,"collapse");
+  const rect = card.getBoundingClientRect();
+  check($(".op-dock").getBoundingClientRect().bottom === $("[data-native-chat-composer-tray-frame]").getBoundingClientRect().top, "tray alignment "+[$(".op-dock").getBoundingClientRect().bottom,$("[data-native-chat-composer-tray-frame]").getBoundingClientRect().top]);
+  check(document.querySelectorAll(".prism-mascot-actor").length === 3,"roster");
+  const input = $("textarea"), box = input.getBoundingClientRect();
+  check(document.elementFromPoint(box.left+6,box.top+6)===input,"blocked input");
+  card.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,clientX:rect.left+55,clientY:rect.top+2}));
+  await wait(32);
+  check(getComputedStyle(card).backgroundImage.includes("gradient"),"opaque surface gradient");
+  card.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,clientX:rect.left+55,clientY:rect.top-65}));
+  await wait(40);
+  check(card.hasAttribute("data-op-near")&&Number(card.style.getPropertyValue("--op-strength"))<1,"composer lights before hover");
+  check(card.style.getPropertyValue("--op-x")==="55px","pointer glow");
+  const wave = $(".op-wave");
+  const pane = $(".native-chat-appearance"), bounds = pane.getBoundingClientRect();
+  check(wave.width===pane.clientWidth && wave.height===pane.clientHeight,"full area");
+  const brightest=()=>wave.getContext("2d").getImageData(0,0,220,170).data.reduce((v,n,i)=>i%4===3?Math.max(v,n):v,0);
+  const mist=()=>wave.getContext("2d").getImageData(0,0,420,290).data.reduce((v,n,i)=>i%4===3?v+n:v,0);
+  await wait(2700);
+  const idle=mist();
+  await wait(1120);
+  check(Math.abs(idle-mist())>150,"idle lights move after pointer timeout");
+  const dim = brightest();
+  check(dim>0,"empty glyphs");
+  pane.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,clientX:bounds.left+92,clientY:bounds.top+75}));
+  await wait(115);
+  check(brightest()>dim+15,"expanding wave well above composer");
+  pane.style.width="680px";
+  window.dispatchEvent(new Event("resize"));
+  await wait(60);
+  check(wave.width===pane.clientWidth,"wave after sidebar resize");
+  for (const id of ["whale","cat","dragon"]) {
+    const actor = $('[data-mascot-id="'+id+'"]'), r = actor.getBoundingClientRect();
+    const x=r.left+48,y=r.bottom-14;
+    check(document.elementFromPoint(x,y)===actor,id+" hit");
+    actor.setPointerCapture = () => {};
+    for (const type of ["pointerdown","pointerup"]) actor.dispatchEvent(new PointerEvent(type,{pointerId:1,clientX:x,clientY:y,bubbles:true}));
+    await wait(120);
+    check(actor.getBoundingClientRect().bottom < r.bottom-5,id+" jump");
+    check(document.querySelectorAll('.op-actors [data-direct="1"]').length===1, "only one jumps");
+    await wait(1000);
+  }
+  $("[data-native-chat-composer-tray-stack]").remove();
+  await wait(100);
+  check($(".op-dock").getBoundingClientRect().bottom===card.getBoundingClientRect().top,"composer alignment");
+  const toolbar=document.createElement("div");
+  toolbar.innerHTML='<button class="sidebar-toggle" style="position:fixed;right:145px;top:0">Sidebar</button><div class="pane-title-bar" data-chromeless><div class="pane-title-actions"><button aria-label="Transfer"></button><button aria-label="Split"></button><button aria-label="Chat settings"></button></div></div>';
+  pane.append(toolbar);
+  let invoked=false;
+  toolbar.querySelector('[aria-label=Split]').onclick=()=>invoked=true;
+  await wait(100);
+  const top=$(".op-top-overview"),more=$(".op-top-more");
+  check(top&&more&&top.offsetWidth>=34&&more.offsetWidth>=34,"bot titlebar and hit targets");
+  check(top.getBoundingClientRect().right<$(".sidebar-toggle").getBoundingClientRect().left,"sidebar still reachable");
+  check(getComputedStyle($('[aria-label=Split]')).visibility==="hidden","no floating duplicate");
+  more.click();await wait(70);
+  check($(".op-chrome-menu:popover-open")&&document.querySelectorAll(".op-chat-command").length===3,"three native actions");
+  $(".op-chat-command:nth-child(2)").click();await wait(80);check(invoked,"proxy action");
+  top.click();await wait(80);check(!$(".op-sheet").hidden,"bot overview opens");
+  check(getComputedStyle($(".op-sheet"),"::after").display==="none","no doubled rim");
+  top.click();await wait(80);check($(".op-sheet").hidden,"bot overview closes");
+  const strip=document.createElement("div");
+  strip.className="group/tab-strip-row";
+  strip.style.cssText="position:fixed;top:3px;right:135px;display:flex;overflow:hidden";
+  strip.innerHTML='<div style="display:flex;align-items:center;overflow:hidden"><button data-pane-actions-menu-trigger></button></div>';
+  toolbar.append(strip);await wait(85);
+  const slot=strip.getBoundingClientRect(),toggle=top.getBoundingClientRect();
+  check(strip.contains(top)&&toggle.top>=slot.top&&toggle.bottom<=slot.bottom&&Math.abs(toggle.top+toggle.bottom-slot.top-slot.bottom)<1,"tab strip cannot clip overview");
+  check(!$(".op-bot-tools"),"no duplicate floating group");
+  strip.remove();await wait(75);
+  check($(".op-bot-tools")?.contains(top),"standalone toolbar restored");
+  // Exercise the published plugin key and the same two-way settings bridge as Orca.
+  let savedLanguage="zh";
+  const key="starryhe37.obsidian-prism-orca";
+  window.api.plugins.list=async()=>[{pluginKey:key,status:"running"}];
+  window.api.plugins.getSettings=async({pluginKey})=>pluginKey===key?{values:{language:savedLanguage}}:null;
+  window.api.plugins.setSetting=async({pluginKey,key:name,value})=>{
+    if(pluginKey!==key||name!=="language")return {ok:false};
+    savedLanguage=value;
+    return {ok:true};
+  };
+  await (await import("../native/host.js")).identifyPlugin();
+  $(".hs-rail").click();
+  $(".hs-header .hs-segments button:last-child").click();
+  await wait(40);
+  const {msg,languages}=await import("../native/i18n.js");
+  for(const code of [...Object.keys(languages).filter(c=>c!=="auto"),"auto"]){
+    const picker=$(".hs-language select");
+    picker.value=code;
+    picker.dispatchEvent(new Event("change"));
+    await wait(50);
+    check(savedLanguage===code&&$(".hs-language select").value===code,"published setting "+code);
+    check($(".hs-header .hs-segments button:last-child").textContent===msg("美化"),"live appearance "+code);
+    check($(".op-sheet").getAttribute("aria-label")===msg("会话概览"),"overview "+code);
+    check(document.querySelectorAll(".hs-studio").length===1 && document.querySelectorAll(".hs-rail").length===1,"single UI "+code);
+    if(!["zh","zh-Hant","ja"].includes(code))check(!/[\u4e00-\u9fff]/.test($(".hs-config").innerText),"untranslated "+code+" "+$(".hs-config").innerText.slice(0,140));
+  }
+  for(const [tag,expected] of [["zh-TW","繁體中文（台灣）"],["pt-BR","Português (Brasil)"],["fr-FR","Français"],["zz","English"]]){
+    document.documentElement.lang=tag;
+    await wait(50);
+    const {locale}=await import("../native/i18n.js");
+    check(languages[locale().split("-BR")[0]]===expected,"follow "+tag);
+    check($(".hs-language select").value==="auto","follow persisted");
+  }
+  savedLanguage="ja";
+  window.dispatchEvent(new Event("focus"));
+  await wait(75);
+  check($(".hs-language select").value==="ja" && $(".hs-language span").textContent==="言語","native setting changed");
+  $(".hs-close").click();
+  $(".native-chat-appearance").remove();
+  await wait(60);
+  check(!card.classList.contains("op-composer"),"cleanup");
+  report.textContent="PASS";
+} catch(e) {report.textContent = "FAIL "+e.stack;}
+</script>

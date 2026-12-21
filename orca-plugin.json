@@ -1,0 +1,319 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "obsidian-prism-orca",
+  "name": "Obsidian Prism × PowerTools",
+  "version": "0.4.0",
+  "description": "Orca themes, chat pets and local usage analytics, based on the Antigravity plugins Obsidian Prism and agy-powertools. I am stepping away from development and maintenance. Interested in taking over? Open an issue to request collaborator access.  ·  https://github.com/starryhe37/obsidian-prism-orca/issues  ·  Themes and terminal colors work through Orca. Chat visuals and analytics require the separate Windows renderer integration (Install.cmd). English by default, with a Follow Orca option.  ·  本插件基于 Antigravity 的 Obsidian Prism 和 agy-powertools。本人不再参与后续开发与维护。有意接手的朋友请在 GitHub Issues 联系我，我会邀请你成为协作者。聊天增强需另行安装。",
+  "author": {
+    "name": "starryhe37",
+    "url": "https://github.com/starryhe37/obsidian-prism-orca"
+  },
+  "license": "GPL-3.0-only",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Horizon dark chat with bot activity and task progress"
+  },
+  "engines": {
+    "orca": ">=1.4.254"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "themes": [
+      {
+        "id": "obsidian-horizon",
+        "title": "Obsidian Horizon",
+        "path": "themes/obsidian-horizon.json"
+      },
+      {
+        "id": "horizon-light",
+        "title": "Horizon Light",
+        "path": "themes/horizon-light.json"
+      },
+      {
+        "id": "alabaster-dark",
+        "title": "Alabaster Dark",
+        "path": "themes/alabaster-dark.json"
+      },
+      {
+        "id": "alabaster-light",
+        "title": "Alabaster Light",
+        "path": "themes/alabaster-light.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "obsidian-horizon",
+        "title": "Obsidian Horizon Terminal",
+        "path": "terminal/obsidian-horizon.json"
+      },
+      {
+        "id": "horizon-light",
+        "title": "Horizon Light Terminal",
+        "path": "terminal/horizon-light.json"
+      },
+      {
+        "id": "alabaster-dark",
+        "title": "Alabaster Dark Terminal",
+        "path": "terminal/alabaster-dark.json"
+      },
+      {
+        "id": "alabaster-light",
+        "title": "Alabaster Light Terminal",
+        "path": "terminal/alabaster-light.json"
+      }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      },
+      {
+        "on": "workspace.changed"
+      }
+    ],
+    "settings": [
+      {
+        "key": "language",
+        "title": "Language · Chat enhancements",
+        "description": "English by default. Follow Orca tracks the language of the Orca interface.",
+        "type": "string",
+        "default": "en",
+        "enum": [
+          "en",
+          "auto",
+          "zh",
+          "zh-Hant",
+          "ko",
+          "ja",
+          "es",
+          "fr",
+          "pt",
+          "ru",
+          "tr",
+          "de"
+        ],
+        "enumLabels": [
+          "English",
+          "Follow Orca",
+          "简体中文",
+          "繁體中文（台灣）",
+          "한국어",
+          "日本語",
+          "Español",
+          "Français",
+          "Português (Brasil)",
+          "Русский",
+          "Türkçe",
+          "Deutsch"
+        ]
+      },
+      {
+        "key": "activeTheme",
+        "title": "Appearance · Theme preset",
+        "description": "Switch between light and dark themes.",
+        "type": "string",
+        "default": "obsidian-horizon",
+        "enum": [
+          "obsidian-horizon",
+          "horizon-light"
+        ],
+        "enumLabels": [
+          "Horizon Dark",
+          "Horizon Light"
+        ]
+      },
+      {
+        "key": "followUpdates",
+        "title": "Appearance · Follow Orca updates",
+        "description": "Only for the optional Windows integration installed via Install.cmd. Check compatibility on startup. Save drafts and reload with Ctrl+Shift+R if prompted.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "motion",
+        "title": "Appearance · Motion",
+        "description": "Choose a motion preference. System accessibility settings take priority in chat.",
+        "type": "string",
+        "default": "auto",
+        "enum": [
+          "auto",
+          "on",
+          "off"
+        ],
+        "enumLabels": [
+          "System",
+          "On",
+          "Off"
+        ]
+      },
+      {
+        "key": "showMascots",
+        "title": "Appearance · Chat pets",
+        "description": "Show pets above the chat input. Native Orca pets are imported separately.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "activeMascots",
+        "title": "Appearance · Active pets",
+        "description": "Choose the pets to show in chat. For the native Orca pet, import pets/prism-trio.",
+        "type": "string",
+        "default": "k,d,w",
+        "enum": [
+          "k,d,w",
+          "c,k,d,w",
+          "k",
+          "d",
+          "w",
+          "c",
+          "k,d",
+          "k,w",
+          "d,w",
+          "c,k",
+          "c,d",
+          "c,w",
+          "c,k,d",
+          "c,k,w",
+          "c,d,w"
+        ],
+        "enumLabels": [
+          "Cat + Dragon + Whale",
+          "Crab + Cat + Dragon + Whale",
+          "Cat",
+          "Dragon",
+          "Whale",
+          "Crab",
+          "Cat + Dragon",
+          "Cat + Whale",
+          "Dragon + Whale",
+          "Crab + Cat",
+          "Crab + Dragon",
+          "Crab + Whale",
+          "Crab + Cat + Dragon",
+          "Crab + Cat + Whale",
+          "Crab + Dragon + Whale"
+        ]
+      },
+      {
+        "key": "orcaWhale",
+        "title": "Appearance · Orca colors",
+        "description": "Switch the blue whale to a black-and-white orca.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "showHabitats",
+        "title": "Appearance · Habitat decor",
+        "description": "Rotate pixel decorations throughout the day.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "rainbowCoat",
+        "title": "Appearance · Rainbow cape",
+        "description": "Give the cat an aurora cape.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "overview",
+        "title": "Power Tools · Overview",
+        "description": "Show the chat overview and bot activity.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "expandStats",
+        "title": "Power Tools · Expand details",
+        "description": "Show task and bot details by default.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "edgeGlow",
+        "title": "Power Tools · Edge glow",
+        "description": "Highlight edges as the pointer approaches.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "eventLog",
+        "title": "Power Tools · Session events",
+        "description": "Display loaded events and tool names locally without saving chat text.",
+        "type": "boolean",
+        "default": true
+      }
+    ],
+    "commands": [
+      {
+        "id": "cycle-theme",
+        "title": "Obsidian Prism: Next Theme",
+        "when": "global"
+      },
+      {
+        "id": "toggle-motion",
+        "title": "Obsidian Prism: Toggle Motion",
+        "when": "global"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "prism-theme-switcher",
+        "text": "OP · Horizon",
+        "icon": "star",
+        "tone": "accent",
+        "tooltip": "Toggle light and dark themes",
+        "command": "cycle-theme"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "appearance:write"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "images/preview-light.png",
+      "alt": "Horizon Light",
+      "caption": "See bot activity and task progress beside your chat."
+    },
+    {
+      "path": "images/preview-overview.png",
+      "alt": "Usage overview",
+      "caption": "Explore usage, conversations and tools in one view."
+    },
+    {
+      "path": "images/preview-events.png",
+      "alt": "Events",
+      "caption": "Filter recent events by type and keyword."
+    },
+    {
+      "path": "images/preview-skin.png",
+      "alt": "Appearance",
+      "caption": "Choose Obsidian, Alabaster or your own colors."
+    },
+    {
+      "path": "images/preview-forest.png",
+      "alt": "Seasonal forest",
+      "caption": "Preview four seasons and nine holiday scenes."
+    }
+  ],
+  "homepage": "https://github.com/starryhe37/obsidian-prism-orca",
+  "repository": "https://github.com/starryhe37/obsidian-prism-orca"
+}

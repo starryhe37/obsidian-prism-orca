@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Prism panel bridge regression</title>
+<output id="result">PENDING</output>
+<iframe width="260" height="640"></iframe>
+<script type="module">
+const frame = document.querySelector("iframe"), result = document.querySelector("output");
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const check = (ok, msg) => { if (!ok) throw Error(msg); };
+let push, resolveBoot, reads = 0, writes = 0;
+const pending = [];
+const stalled = () => new Promise(() => {});
+window.mock = {
+  settings:{get:stalled, set(){ writes++; }},
+  storage:{get:stalled},
+  plugin:{
+    on(name, fn) { if (name === "stage.state") push = fn; },
+    request(name) {
+      if (name === "stage.getSnapshot") {
+        if (++reads > 1) return stalled();
+        return new Promise(resolve => { resolveBoot = resolve; });
+      }
+      if (name === "stage.setStorage") return Promise.resolve({});
+      return new Promise((resolve, reject) => pending.push({name, resolve, reject}));
+    }
+  }
+};
+try {
+  const url = new URL("../panel/index.html", location.href);
+  const html = await (await fetch(url)).text();
+  const loaded = new Promise(resolve => { frame.onload = resolve; });
+  frame.srcdoc = html.replace("<head>", '<head><base href="' + url + '"><script>window.orca=parent.mock;<\/script>');
+  await loaded;
+  const win = frame.contentWindow, get = selector => win.document.querySelector(selector);
+  const stage = get("#stage");
+  await delay(2750);
+  check(get(".prism-mascot-actor") && resolveBoot && push, "parallel startup");
+  const snap = {revision:4, state:"done", pulseId:1, theme:"obsidian-horizon", settings:{activeTheme:"horizon-light", motion:"off"}, totalTokens:100, contextMax:200};
+  check(get("#controls").getAttribute("role") === "group", "native controls group");
+  get("#menu-toggle").click();
+  get("#preview-auto").focus();
+  win.document.dispatchEvent(new win.KeyboardEvent("keydown", {key:"Escape"}));
+  check(get("#preview-menu").hidden && win.document.activeElement === get("#menu-toggle"), "escape restores focus");
+  resolveBoot(snap);
+  await delay(20);
+  check(stage.dataset.theme === "horizon-light", "late snapshot or theme priority");
+  push({...snap,pulseId:2,revision:5});
+  check(stage.dataset.pulse === "2", "done restart");
+  get("#ctl-coat").click();
+  push({...snap,revision:5,pulseId:2});
+  check(get("#ctl-coat").getAttribute("aria-pressed") === "true", "optimistic coat");
+  pending.shift().reject({code:"timeout"});
+  await delay(20);
+  check(!writes && get("#ctl-coat").getAttribute("aria-pressed") === "false", "ambiguous write retry");
+  for (const id of ["obsidian-horizon","horizon-light"]) get('[data-theme-id="' + id + '"]').click();
+  pending[1].resolve({snapshot:{...snap, revision:7, settings:{activeTheme:"horizon-light"}}});
+  await delay(20);
+  check(stage.dataset.theme === "horizon-light", "superseded optimistic write");
+  pending[0].resolve({snapshot:{...snap, revision:6, totalTokens:190}});
+  await delay(20);
+  check(stage.dataset.theme === "horizon-light" && get("#vial").getAttribute("aria-label").includes("50.0%"), "stale theme or vial");
+  win.dispatchEvent(new win.PageTransitionEvent("pagehide", {persisted:true}));
+  win.dispatchEvent(new win.PageTransitionEvent("pageshow", {persisted:true}));
+  push({...snap,revision:8,state:"working"});
+  check(stage.dataset.state === "working" && reads >= 3, "persisted restore");
+  result.textContent = "PASS startup, snapshots, optimism, timeout, pulse, pageshow";
+} catch (error) { result.textContent = "FAIL " + error.stack; }
+finally { frame.remove(); }
+</script>

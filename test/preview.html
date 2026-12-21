@@ -1,0 +1,85 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Horizon · Preview</title>
+<link rel="stylesheet" href="../native/chat.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--fg);background:var(--wall) center/cover;--wall:url(../images/obsidian-horizon.webp);--fg:#eeeff4;--sub:#a6aaba;--card:#18191fcf;--line:#a3b0c226;--a:#9eceff;--good:#77dbbd;--code:#101116}
+body.light{--wall:url(../images/horizon-light.webp);--fg:#1a283d;--sub:#506580;--card:#ffffffcb;--a:#245fba;--good:#067954;--code:#f4f7fb}
+.native-chat-appearance{position:relative;width:100vw;height:100vh;display:flex;flex-direction:column;gap:10px;padding:32px 44px 38px;background:transparent!important}
+.brand{display:flex;align-items:center;gap:13px;font-size:19px;font-weight:600}
+.brand img{width:38px;height:38px;border-radius:10px}
+.brand span{font-size:14px;color:var(--sub);font-weight:400;border-left:1px solid var(--line);padding-left:15px}
+[data-native-chat-scroll],.native-chat-composer-card{width:min(810px,86%);margin:0 auto}
+[data-native-chat-scroll]{flex:1;display:flex;flex-direction:column;justify-content:center}
+.question{align-self:flex-end;max-width:90%;padding:12px 20px;border:1px solid var(--line);border-radius:19px 19px 4px 19px;background:var(--card);margin-bottom:28px}
+p{margin:6px 0}
+h1{font-size:28px;letter-spacing:.01em;line-height:1.4;margin:6px 0}
+.name{color:var(--a);font-size:14px;font-weight:600}
+.file{font:15px/1.72 Consolas,monospace;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--code);margin:15px 0}
+.file div{display:flex;justify-content:space-between;padding:9px 20px;color:var(--sub);border-bottom:1px solid var(--line);font-size:13px}
+pre{margin:0;padding:14px 20px;font:inherit}
+em{font-style:normal;color:var(--a)}
+i{font-style:normal;color:var(--good)}
+.state{font-size:14px;color:var(--sub)}
+.native-chat-composer-card{position:relative;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--sub);padding:17px 20px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--sub);margin-top:18px}
+.send{background:var(--a);color:var(--code);width:30px;height:30px;border-radius:50%;text-align:center;font-size:19px}
+.op-overview{top:32px;right:28px}
+.op-sheet{zoom:1.13}
+.native-chat-appearance.op-reserve [data-native-chat-scroll]{width:min(810px,86%)!important;padding-right:0!important}
+.hs-studio{inset:0!important}.hs-studio :focus{outline:none!important}
+</style>
+<div class="native-chat-appearance">
+  <div class="brand"><img src="../images/icon.png">Obsidian Prism × PowerTools <span id="edition"></span></div>
+  <div data-native-chat-scroll>
+    <div class="question">Match the reader to the system theme, but remember my choice if I pick one.</div>
+    <div class="name">✦　Orca</div>
+    <h1>The reader now follows your system theme</h1>
+    <p>Once you pick light or dark mode, the reader remembers it the next time you open it.</p>
+    <div class="file"><div>src / theme.ts <span>TypeScript</span></div><pre><em>export function</em> resolveTheme(mode: Theme) {
+  <em>if</em> (mode !== <i>'system'</i>) <em>return</em> mode
+  <em>const</em> dark = matchMedia(<i>'(prefers-color-scheme: dark)'</i>)
+  <em>return</em> dark.matches ? <i>'dark'</i> : <i>'light'</i>
+}</pre></div>
+    <p class="state"><i>✓　3 tests passed</i>　 ·　System changes, manual overrides and reopening</p>
+  </div>
+  <div class="native-chat-composer-card"><span style="color:var(--sub)">Ask a follow-up…</span><div class="toolbar"><span>＋　　Auto　⌄</span><div data-composer-control="model" style="display:flex;margin-right:auto;margin-left:16px">Horizon　⌄</div><div class="send">↑</div></div></div>
+</div>
+<div hidden><button data-app-rail-item="plugins"></button></div>
+<script type="module">
+const mode=location.hash.slice(1), light=mode==="light";
+document.body.classList.toggle("light",light);
+document.querySelector("#edition").textContent="Horizon "+(light?"Light":"Dark")+"　 /　Sample conversation";
+localStorage.setItem("obsidian-prism.pinned","1");
+localStorage.setItem("obsidian-prism.chat.v1",JSON.stringify({habitat:"lamp",expandStats:light,palette:"obsidian",season:["forest","dark","pets"].includes(mode)}));
+const messages=[];
+const tasks=["Read system theme","Remember preference","Test theme switching"];
+for(const [i,name] of ["read_file","search","read_file","update_plan","apply_patch","read_file","run_tests","update_plan"].entries()){
+  if(i%3===0) messages.push({timestamp:new Date(2026,1,1,10,23,i*6-2).getTime(),role:"user",blocks:[{type:"text",text:"Prompt"}]});
+  messages.push({timestamp:new Date(2026,1,1,10,23,i*6).getTime(),role:"assistant",model:i<4?"Codex":"DeepSeek",usage:{inputTokens:1250+i*22,outputTokens:226+i*11},blocks:[
+    {type:"text",text:"Reply"},
+    {type:"tool-call",callId:String(i),name,state:"completed",input:{plan:tasks.map((step,j)=>({step,status:mode==="dark"&&j===2?"in_progress":"completed"}))}}
+  ]});
+}
+if(mode==="dark"){
+  document.querySelector(".state i").textContent="✓　2 tasks done, verifying changes";
+  document.querySelector(".native-chat-appearance").dataset.nativeChatWorking="true";
+  const offset=Date.now()-messages.at(-1).timestamp-4000;
+  for(const message of messages)message.timestamp+=offset;
+  messages.push({role:"assistant",model:"DeepSeek",timestamp:Date.now(),blocks:[{botRequest:{messageId:"preview",toBotId:"b",fromBotId:"a"}},{botRequest:{messageId:"main",toBotId:"a"}},{botRequest:{messageId:"other",toBotId:"d"}}]});
+}
+document.querySelector("[data-native-chat-scroll]").__reactFiber$preview={memoizedProps:{session:{messages},contextUsage:{percentage:32,usedTokens:40960,windowTokens:128000}}};
+window.api={runtime:{call:async({method,params})=>({ok:true,result:method==="bots.request.outcome"?{outcome:null,delivered:true}:method==="bots.list"?{bots:[{id:"a",name:"Design"},{id:"b",name:"QA"},{id:"c",name:"Review"},{id:"d",name:"Dev"},{id:"e",name:"Docs"}]}:{chats:[{chatId:params.botId,live:mode==="dark"&&params.botId==="b"?"replying":"idle",title:"Sample task"}]}})}};
+await import("../native/chat.js");
+if(["skin","forest","pets"].includes(mode)){
+  document.querySelector(".hs-rail").click();
+  document.querySelector(".hs-header .hs-segments button:last-child").click();
+  if(mode==="pets")Array.from(document.querySelectorAll(".hs-categories button")).find(b=>b.textContent==="Chat pets").click();
+  if(mode==="forest")Array.from(document.querySelectorAll(".hs-categories button")).find(b=>b.textContent==="Seasonal effects").click();
+}
+if(["overview","events","context"].includes(mode)){
+  document.querySelector(".hs-rail").click();
+  document.querySelectorAll(".op-dashboard .op-pages button")[["overview","events","context"].indexOf(mode)].click();
+}
+</script>

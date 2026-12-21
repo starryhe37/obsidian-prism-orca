@@ -1,0 +1,7 @@
+.orca/
+node_modules/
+.tmp-shots/
+*.tmp
+debug.log
+dist/
+.horizon-local/
